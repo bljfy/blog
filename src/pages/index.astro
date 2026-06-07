@@ -7,6 +7,12 @@ import { isPublished, sortPosts } from '../lib/posts';
 
 const posts = sortPosts((await getCollection('blog')).filter(isPublished));
 const recent = posts.slice(0, 8);
+const featured = posts.slice(0, 3);
+const directions = [
+  { href: '/tags/算法/', label: '算法', text: '从模型、复杂度到可运行代码' },
+  { href: '/tags/系统/', label: '系统', text: '理解底层机制与工程取舍' },
+  { href: '/tags/项目/', label: '项目', text: '记录实现过程和复盘' }
+];
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -19,6 +25,32 @@ const recent = posts.slice(0, 8);
         <a class="button primary" href="/posts/">阅读文章</a>
         <a class="button secondary" href="/tags/项目/">项目记录</a>
       </div>
+    </div>
+    <aside class="hero-aside" aria-label="学习方向">
+      <p class="aside-title">学习地图</p>
+      <div class="direction-list">
+        {directions.map((item) => (
+          <a href={item.href}>
+            <span>{item.label}</span>
+            <small>{item.text}</small>
+          </a>
+        ))}
+      </div>
+    </aside>
+  </section>
+
+  <section class="preview-section" aria-label="精选文章">
+    <div class="preview-heading">
+      <p>先从这几篇开始</p>
+      <a href="/posts/">查看全部</a>
+    </div>
+    <div class="preview-list">
+      {featured.map((post) => (
+        <a href={`/posts/${post.id}/`}>
+          <span>{post.data.title}</span>
+          <small>{post.data.description}</small>
+        </a>
+      ))}
     </div>
   </section>
 
