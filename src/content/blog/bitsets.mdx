@@ -1,0 +1,21 @@
+---
+title: "Bitset 为什么好用"
+description: "用紧凑表示把慢循环变成机器字级别的操作。"
+pubDate: 2026-03-22
+tags: ["算法", "C++", "笔记"]
+---
+
+bitset 提醒我们：表示方式有时会直接决定算法性能。
+
+与其一次检查一个布尔值，不如让一个机器字一次携带多个状态。
+
+```cpp
+bitset<MAX_N> reachable;
+reachable[0] = 1;
+
+for (int weight : weights) {
+    reachable |= reachable << weight;
+}
+```
+
+这个模式在子集和一类动态规划中尤其有用。

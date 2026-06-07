@@ -1,0 +1,58 @@
+---
+title: "用 Python 写一个最小光线追踪器"
+description: "从向量到像素：一次关于数学、渲染和耐心的小练习。"
+pubDate: 2026-06-01
+tags: ["图形学", "Python", "项目"]
+featured: true
+---
+
+光线追踪是一个很适合练手的项目，因为反馈是可见的。法线算错不会藏在日志里，它会直接变成一块不自然的高光。
+
+## 心智模型
+
+光线追踪器不断回答同一个问题：
+
+> 如果一条光线从相机穿过这个像素，它最先击中什么？
+
+对球体来说，求交可以化成一个二次方程。最小渲染流程也足够清晰：
+
+1. 建立相机。
+2. 为每个像素发射一条光线。
+3. 找到最近的物体。
+4. 估计击中点的光照。
+5. 写入颜色。
+
+## 一个很小的向量类型
+
+```python
+from dataclasses import dataclass
+from math import sqrt
+
+@dataclass(frozen=True)
+class Vec3:
+    x: float
+    y: float
+    z: float
+
+    def __add__(self, other):
+        return Vec3(self.x + other.x, self.y + other.y, self.z + other.z)
+
+    def __sub__(self, other):
+        return Vec3(self.x - other.x, self.y - other.y, self.z - other.z)
+
+    def __mul__(self, value):
+        return Vec3(self.x * value, self.y * value, self.z * value)
+
+    def dot(self, other):
+        return self.x * other.x + self.y * other.y + self.z * other.z
+
+    def norm(self):
+        length = sqrt(self.dot(self))
+        return self * (1 / length)
+```
+
+真正有用的不是这个类本身，而是让代码里的数学操作尽量贴近脑子里的符号。
+
+## 下一步可以改进什么
+
+下一版可以加入抗锯齿、伽马校正和简单材质系统。再往后，它就可以成为理解加速结构的实验场。

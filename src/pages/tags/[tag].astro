@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllTags, isPublished, sortPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter(isPublished);
+  return getAllTags(posts).map(([tag]) => ({
+    params: { tag: tag.toLowerCase() },
+    props: { tag, posts: posts.filter((post) => post.data.tags.some((item) => item.toLowerCase() === tag.toLowerCase())) }
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const sortedPosts = sortPosts(posts);
+---
+
+<BaseLayout title={tag} description={`${tag} 标签下的文章。`}>
+  <section class="page-hero">
+    <a href="/tags/" class="back-link">← 标签</a>
+    <h1>{tag}</h1>
+    <p>共 {sortedPosts.length} 篇文章。</p>
+  </section>
+  <PostList posts={sortedPosts} />
+</BaseLayout>

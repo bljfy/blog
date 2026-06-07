@@ -1,0 +1,24 @@
+---
+import { GITHUB_URL, SITE_TITLE } from '../consts';
+
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/posts', label: '文章' },
+  { href: '/tags', label: '标签' },
+  { href: '/about', label: '关于' }
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a class="brand" href="/" aria-label={SITE_TITLE}>
+    <span>{SITE_TITLE}</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary navigation">
+    {nav.map((item) => (
+      <a href={item.href} class:list={[currentPath === item.href && 'active']}>{item.label}</a>
+    ))}
+    <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>
+  </nav>
+</header>

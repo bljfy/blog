@@ -1,0 +1,50 @@
+---
+title: "我的 C++ 算法模板库"
+description: "整理竞赛和算法练习中反复使用的小工具。"
+pubDate: 2026-05-10
+tags: ["C++", "算法", "项目"]
+featured: true
+---
+
+模板库不是为了收集最多的代码，而是为了减少解题时的摩擦。
+
+## 什么应该放进模板库
+
+只有经过测试、容易记住、使用场景足够广的代码才应该留下。当前主要分为几类：
+
+- 图遍历和最短路
+- 并查集
+- 模运算
+- 线段树变体
+- 小型调试工具
+
+## 示例：并查集
+
+```cpp
+struct DSU {
+    vector<int> parent, size;
+
+    DSU(int n) : parent(n), size(n, 1) {
+        iota(parent.begin(), parent.end(), 0);
+    }
+
+    int find(int x) {
+        if (parent[x] == x) return x;
+        return parent[x] = find(parent[x]);
+    }
+
+    bool unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return false;
+        if (size[a] < size[b]) swap(a, b);
+        parent[b] = a;
+        size[a] += size[b];
+        return true;
+    }
+};
+```
+
+## 维护规则
+
+如果我不能在比赛压力下解释清楚实现，它就暂时不应该进入模板库。

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { GITHUB_URL } from '../consts';
+---
+
+<BaseLayout title="About" description="About kelvin and this CS learning blog.">
+  <section class="page-hero about-hero">
+    <h1>关于</h1>
+    <p>我是 kelvin，一名计算机专业学生。这个博客用来沉淀学习过程中的代码、项目和知识理解。</p>
+  </section>
+  <section class="about-grid">
+    <div>
+      <h2>为什么写</h2>
+      <p>写作是为了检查自己是否真的理解。每篇文章都尽量围绕一个问题展开：概念是什么、代码怎么写、为什么这样设计。</p>
+      <p>这里不会做评论、登录或复杂功能。少即是多，保留内容本身。</p>
+    </div>
+    <div class="principles">
+      <h2>写作原则</h2>
+      <ul>
+        <li>先讲清楚模型，再讨论代码。</li>
+        <li>能运行的示例优先于空泛描述。</li>
+        <li>记录项目中的取舍，而不是只写结果。</li>
+        <li>保持简洁，避免不必要的装饰。</li>
+      </ul>
+      <a class="button secondary" href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub →</a>
+    </div>
+  </section>
+</BaseLayout>

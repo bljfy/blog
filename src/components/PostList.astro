@@ -1,0 +1,33 @@
+---
+import type { BlogPost } from '../lib/posts';
+import { formatDate, getPostStats } from '../lib/posts';
+
+interface Props {
+  posts: BlogPost[];
+  compact?: boolean;
+}
+
+const { posts, compact = false } = Astro.props;
+---
+
+<div class:list={['post-list', compact && 'compact']}>
+  {posts.map((post) => {
+    const stats = getPostStats(post.body);
+    return (
+      <article class="post-row">
+        <a href={`/posts/${post.id}/`} class="post-row-main">
+          <span class="post-date">{formatDate(post.data.pubDate)}</span>
+          <h2>{post.data.title}</h2>
+          {!compact && <p>{post.data.description}</p>}
+          <div class="tag-list">
+            {post.data.tags.map((tag) => <span>{tag}</span>)}
+          </div>
+        </a>
+        <div class="post-row-meta">
+          <span>{stats.minutes} 分钟</span>
+          <span>{stats.words.toLocaleString()} 字</span>
+        </div>
+      </article>
+    );
+  })}
+</div>

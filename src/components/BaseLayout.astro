@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import SiteFooter from './SiteFooter.astro';
+import SiteHeader from './SiteHeader.astro';
+import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = SITE_TITLE, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_AUTHOR} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      document.querySelectorAll('pre').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-frame')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-frame';
+        const lang = pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ?? 'code';
+        const toolbar = document.createElement('div');
+        toolbar.className = 'code-toolbar';
+        toolbar.innerHTML = `<span>${lang}</span><button type="button">复制</button>`;
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.append(toolbar, pre);
+
+        toolbar.querySelector('button')?.addEventListener('click', async (event) => {
+          const button = event.currentTarget;
+          if (!(button instanceof HTMLButtonElement)) return;
+          await navigator.clipboard.writeText(pre.textContent ?? '');
+          button.textContent = '已复制';
+          setTimeout(() => {
+            button.textContent = '复制';
+          }, 1400);
+        });
+      });
+
+      const progress = document.querySelector('.reading-progress');
+      if (progress) {
+        const updateProgress = () => {
+          const height = document.documentElement.scrollHeight - window.innerHeight;
+          const value = height > 0 ? Math.min(1, window.scrollY / height) : 0;
+          progress.setAttribute('style', `transform: scaleX(${value})`);
+        };
+        updateProgress();
+        window.addEventListener('scroll', updateProgress, { passive: true });
+      }
+
+      if (!prefersReducedMotion) {
+        document.documentElement.classList.add('motion-ok');
+      }
+    </script>
+  </body>
+</html>

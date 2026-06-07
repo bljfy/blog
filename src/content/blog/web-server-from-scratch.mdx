@@ -1,0 +1,24 @@
+---
+title: "从零实现一个 C 语言 Web Server"
+description: "一次关于 socket、解析和 HTTP 边界条件的小实验。"
+pubDate: 2026-04-12
+tags: ["系统", "C", "Web"]
+---
+
+写一个很小的 HTTP server，会让 Web 不再那么“神秘”。第一版只需要接受连接、读取字节、解析请求行，然后写回响应。
+
+```c
+int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+bind(server_fd, (struct sockaddr *)&addr, sizeof(addr));
+listen(server_fd, 128);
+
+for (;;) {
+    int client = accept(server_fd, NULL, NULL);
+    handle_request(client);
+    close(client);
+}
+```
+
+## 收获
+
+真正难的地方很快就会出现：半包读取、非法输入、超时和并发。即使只是玩具项目，也足够让人尊重生产级 Web Server。

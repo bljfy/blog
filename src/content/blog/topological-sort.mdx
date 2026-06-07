@@ -1,0 +1,26 @@
+---
+title: "现实系统里的拓扑排序"
+description: "依赖顺序会出现在构建、迁移和任务调度中。"
+pubDate: 2026-02-16
+tags: ["算法", "系统"]
+---
+
+拓扑排序通常从有向无环图讲起，但它真正常见的场景是“任务之间存在依赖”。
+
+```py
+from collections import deque
+
+def topo(graph, indegree):
+    q = deque([node for node, deg in indegree.items() if deg == 0])
+    order = []
+    while q:
+        node = q.popleft()
+        order.append(node)
+        for nxt in graph[node]:
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                q.append(nxt)
+    return order
+```
+
+如果输出长度小于节点数量，说明图中存在环。

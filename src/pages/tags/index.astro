@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/BaseLayout.astro';
+import { getAllTags, isPublished } from '../../lib/posts';
+
+const posts = (await getCollection('blog')).filter(isPublished);
+const tags = getAllTags(posts);
+---
+
+<BaseLayout title="标签" description="按主题浏览 kelvin 的计算机学习笔记。">
+  <section class="page-hero">
+    <h1>标签</h1>
+    <p>按主题整理文章，便于回看同一类问题。</p>
+  </section>
+  <div class="tag-index">
+    {tags.map(([tag, count]) => (
+      <a href={`/tags/${tag.toLowerCase()}/`}>
+        <span>{tag}</span>
+        <strong>{count}</strong>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

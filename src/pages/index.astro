@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../components/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { isPublished, sortPosts } from '../lib/posts';
+
+const posts = sortPosts((await getCollection('blog')).filter(isPublished));
+const recent = posts.slice(0, 8);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>{SITE_TITLE}</h1>
+      <p class="hero-subtitle">{SITE_DESCRIPTION}</p>
+      <p class="hero-description">这里记录我对计算机知识、代码实现和项目实践的理解。文章不追求热闹，只希望把一个问题讲清楚。</p>
+      <div class="hero-actions">
+        <a class="button primary" href="/posts/">阅读文章</a>
+        <a class="button secondary" href="/tags/项目/">项目记录</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="index-section">
+    <div class="section-heading">
+      <h2>最近文章</h2>
+      <a href="/posts/">全部文章</a>
+    </div>
+    <PostList posts={recent} compact />
+  </section>
+</BaseLayout>

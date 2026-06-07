@@ -1,0 +1,24 @@
+---
+title: "A* 搜索：理论与实践"
+description: "启发式函数如何在保证正确性的同时引导搜索。"
+pubDate: 2026-04-28
+tags: ["算法", "笔记"]
+---
+
+A* 可以理解为“有方向感的 Dijkstra”。它的优先级是 `cost_so_far + estimated_cost_to_goal`。
+
+## 重要条件
+
+启发式函数应该是可采纳的：它不能高估剩余距离。有了这个性质，A* 才能在减少搜索状态的同时保持最优性。
+
+```ts
+type NodeId = string;
+
+function priority(gScore: number, heuristic: number) {
+  return gScore + heuristic;
+}
+```
+
+## 实践笔记
+
+在网格问题中，如果只能向四个方向移动，曼哈顿距离通常是合适的启发式函数。如果允许斜向移动，启发式函数也要随运动模型改变。
