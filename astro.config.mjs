@@ -17,7 +17,7 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {
-      theme: 'github-light',
+      theme: 'light-plus',
       wrap: true
     }
   },
