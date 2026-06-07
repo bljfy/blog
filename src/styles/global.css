@@ -133,34 +133,33 @@ main,
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: clamp(56px, 8vw, 118px);
-  align-items: end;
-  min-height: min(720px, calc(100vh - 68px));
-  padding: clamp(72px, 9vw, 126px) 0 clamp(42px, 5vw, 76px);
+  grid-template-columns: 240px minmax(0, 1fr) 300px;
+  gap: clamp(32px, 5vw, 68px);
+  align-items: start;
+  min-height: 0;
+  padding: clamp(34px, 5vw, 64px) 0 clamp(36px, 5vw, 60px);
   border-bottom: 1px solid var(--border);
 }
 
-.hero h1,
+.hero-aside h1,
 .page-hero h1,
 .article-header h1,
 .not-found h1 {
   margin: 0;
   color: var(--text);
-  font-size: clamp(3rem, 5.2vw, 4.8rem);
+  font-size: clamp(1.85rem, 2.2vw, 2.45rem);
   font-weight: 850;
-  line-height: 1.02;
+  line-height: 1.08;
   letter-spacing: 0;
 }
 
-.hero-subtitle {
-  margin: 22px 0 0;
+.hero-aside > p {
+  margin: 14px 0 0;
   color: var(--muted);
-  font-size: clamp(1.12rem, 1.45vw, 1.32rem);
+  font-size: 0.96rem;
   font-weight: 650;
 }
 
-.hero-description,
 .page-hero p,
 .article-header p,
 .mission p,
@@ -174,15 +173,17 @@ main,
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .hero-aside {
-  padding-left: 32px;
-  border-left: 1px solid var(--border);
+  position: sticky;
+  top: 92px;
+  padding-right: 28px;
+  border-right: 1px solid var(--border);
 }
 
-.aside-title,
+.section-kicker,
 .preview-heading p {
   margin: 0;
   color: var(--faint);
@@ -194,32 +195,77 @@ main,
 
 .direction-list {
   display: grid;
-  margin-top: 18px;
+  margin-top: 28px;
   border-top: 1px solid var(--border);
 }
 
 .direction-list a {
   display: grid;
   gap: 4px;
-  padding: 18px 0;
+  padding: 15px 0;
   border-bottom: 1px solid var(--border);
 }
 
 .direction-list span {
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 760;
 }
 
 .direction-list small,
+.mini-list small,
 .preview-list small {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
 }
 
 .direction-list a:hover span,
+.hero-main a:hover h2,
+.mini-list a:hover span,
 .preview-list a:hover span,
 .post-row:hover h2 {
   color: var(--accent);
+}
+
+.hero-main {
+  padding-top: 4px;
+}
+
+.hero-main h2 {
+  max-width: 680px;
+  margin: 20px 0 0;
+  font-size: clamp(2rem, 3.35vw, 3.55rem);
+  font-weight: 780;
+  line-height: 1.16;
+}
+
+.hero-main p:not(.section-kicker) {
+  max-width: 660px;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.72;
+}
+
+.hero-updates {
+  padding-top: 4px;
+}
+
+.mini-list {
+  display: grid;
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.mini-list a {
+  display: grid;
+  gap: 7px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mini-list span {
+  font-weight: 740;
+  line-height: 1.35;
 }
 
 .button {
@@ -840,8 +886,9 @@ main,
   }
 
   .hero-aside {
-    padding-left: 0;
-    border-left: 0;
+    position: static;
+    padding-right: 0;
+    border-right: 0;
   }
 
   .preview-list {
@@ -897,7 +944,7 @@ main,
 }
 
 @media (max-width: 560px) {
-  .hero h1,
+  .hero-aside h1,
   .page-hero h1,
   .article-header h1,
   .not-found h1 {

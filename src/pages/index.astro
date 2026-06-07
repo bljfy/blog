@@ -8,6 +8,8 @@ import { isPublished, sortPosts } from '../lib/posts';
 const posts = sortPosts((await getCollection('blog')).filter(isPublished));
 const recent = posts.slice(0, 8);
 const featured = posts.slice(0, 3);
+const mainPost = posts[0];
+const secondaryPosts = posts.slice(1, 4);
 const directions = [
   { href: '/tags/算法/', label: '算法', text: '从模型、复杂度到可运行代码' },
   { href: '/tags/系统/', label: '系统', text: '理解底层机制与工程取舍' },
@@ -17,22 +19,38 @@ const directions = [
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <section class="hero">
-    <div class="hero-copy">
-      <h1>{SITE_TITLE}</h1>
-      <p class="hero-subtitle">{SITE_DESCRIPTION}</p>
-      <p class="hero-description">这里记录我对计算机知识、代码实现和项目实践的理解。文章不追求热闹，只希望把一个问题讲清楚。</p>
-      <div class="hero-actions">
-        <a class="button primary" href="/posts/">阅读文章</a>
-        <a class="button secondary" href="/tags/项目/">项目记录</a>
-      </div>
-    </div>
     <aside class="hero-aside" aria-label="学习方向">
-      <p class="aside-title">学习地图</p>
+      <h1>{SITE_TITLE}</h1>
+      <p>{SITE_DESCRIPTION}</p>
       <div class="direction-list">
         {directions.map((item) => (
           <a href={item.href}>
             <span>{item.label}</span>
             <small>{item.text}</small>
+          </a>
+        ))}
+      </div>
+    </aside>
+
+    <article class="hero-main">
+      <p class="section-kicker">推荐阅读</p>
+      <a href={`/posts/${mainPost.id}/`}>
+        <h2>{mainPost.data.title}</h2>
+        <p>{mainPost.data.description}</p>
+      </a>
+      <div class="hero-actions">
+        <a class="button primary" href="/posts/">阅读文章</a>
+        <a class="button secondary" href="/tags/项目/">项目记录</a>
+      </div>
+    </article>
+
+    <aside class="hero-updates" aria-label="最近更新">
+      <p class="section-kicker">最近更新</p>
+      <div class="mini-list">
+        {secondaryPosts.map((post) => (
+          <a href={`/posts/${post.id}/`}>
+            <span>{post.data.title}</span>
+            <small>{post.data.description}</small>
           </a>
         ))}
       </div>
