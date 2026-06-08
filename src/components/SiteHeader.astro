@@ -9,6 +9,11 @@ const nav = [
 ];
 
 const currentPath = Astro.url.pathname;
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
 ---
 
 <header class="site-header">
@@ -17,7 +22,7 @@ const currentPath = Astro.url.pathname;
   </a>
   <nav class="nav-links" aria-label="Primary navigation">
     {nav.map((item) => (
-      <a href={item.href} class:list={[currentPath === item.href && 'active']}>{item.label}</a>
+      <a href={item.href} class:list={[isActive(item.href) && 'active']}>{item.label}</a>
     ))}
     <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>
   </nav>

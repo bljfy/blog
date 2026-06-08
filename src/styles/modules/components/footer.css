@@ -1,0 +1,23 @@
+.site-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 22px;
+  min-height: 86px;
+  border-top: 1px solid rgba(217, 222, 216, 0.68);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.footer-notes {
+  text-align: center;
+}
+
+.footer-notes span {
+  margin: 0 12px;
+  color: var(--accent-dark);
+}
+
+.footer-mark {
+  justify-self: end;
+}

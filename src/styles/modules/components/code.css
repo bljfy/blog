@@ -1,0 +1,186 @@
+.terminal-line {
+  margin-top: 28px;
+  color: var(--muted);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.95rem;
+}
+
+.terminal-line span {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.code-preview {
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  box-shadow: var(--shadow);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.window-bar span {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+}
+
+.window-bar span:nth-child(1) {
+  background: #8ea59b;
+}
+
+.window-bar span:nth-child(2) {
+  background: #b8c2b3;
+}
+
+.window-bar span:nth-child(3) {
+  background: #5f8f83;
+}
+
+.window-bar strong {
+  margin-left: auto;
+  color: var(--faint);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.code-preview pre {
+  margin: 0;
+  padding: 22px 28px 28px;
+  overflow: auto;
+  color: var(--code-text);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: clamp(0.78rem, 1.2vw, 0.95rem);
+  line-height: 1.5;
+}
+
+.code-frame,
+.article-content .code-frame {
+  position: relative;
+  overflow: visible !important;
+  margin: 0.9em 0 1.15em !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-left: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+
+}
+
+.code-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 30px;
+  padding: 0;
+  color: var(--faint);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+}
+
+.code-toolbar button {
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  opacity: 0;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.code-frame:hover .code-toolbar button,
+.code-toolbar button:focus-visible {
+  opacity: 1;
+}
+
+.code-toolbar button:hover {
+  border-color: var(--border-strong);
+  color: var(--accent-dark);
+}
+
+.code-frame pre.astro-code,
+.article-content .code-frame pre.astro-code {
+  margin: 0 !important;
+  padding: 0 0 0 1.2rem !important;
+  overflow: auto !important;
+  background: transparent !important;
+  white-space: pre !important;
+  word-wrap: normal !important;
+  overflow-wrap: normal !important;
+  line-height: 1.38 !important;
+}
+
+.code-frame .astro-code,
+.article-content .code-frame .astro-code {
+  background: transparent !important;
+}
+
+.code-frame pre.astro-code code,
+.article-content .code-frame pre.astro-code code {
+  display: block;
+  counter-reset: code-line;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color: #48525c;
+  font-size: clamp(0.98rem, 1.05vw, 1.14rem);
+  line-height: 0.13 !important;
+}
+
+.code-frame pre.astro-code .line,
+.article-content .code-frame pre.astro-code .line {
+  position: relative;
+  display: block;
+  min-height: 1.38em;
+  line-height: 1.38 !important;
+  margin: 0 !important;
+  padding: 0 4.6rem 0 3.5rem !important;
+}
+
+.code-frame pre.astro-code code > .line + .line,
+.article-content .code-frame pre.astro-code code > .line + .line {
+  margin-top: 0.16em !important;
+}
+
+.code-frame pre.astro-code .line span,
+.article-content .code-frame pre.astro-code .line span {
+  padding: 0 !important;
+  line-height: inherit !important;
+}
+
+.code-frame pre.astro-code .line:empty,
+.article-content .code-frame pre.astro-code .line:empty {
+  min-height: 1.38em;
+  line-height: 1.38 !important;
+}
+
+.code-frame pre.astro-code .line::before,
+.article-content .code-frame pre.astro-code .line::before {
+  position: absolute;
+  left: 0;
+  width: 2.2rem;
+  color: #9aa0a6;
+  content: counter(code-line);
+  counter-increment: code-line;
+  text-align: right;
+  user-select: none;
+}

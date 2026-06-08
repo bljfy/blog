@@ -1,0 +1,127 @@
+main,
+.site-header,
+.site-footer {
+  width: min(calc(100% - 80px), var(--max-width));
+  margin-inline: auto;
+}
+
+.section-grid,
+.article-grid,
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
+  gap: clamp(42px, 6vw, 92px);
+}
+
+.featured-section,
+.topic-rail,
+.about-grid,
+.not-found {
+  padding: clamp(34px, 5vw, 58px) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-hero {
+  max-width: 820px;
+  padding: clamp(26px, 5vw, 58px) 0 28px;
+}
+
+.page-hero h1,
+.article-header h1,
+.not-found h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.85rem, 2.2vw, 2.45rem);
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.page-hero h1 {
+  font-size: clamp(2.45rem, 4.6vw, 3.85rem);
+}
+
+.page-hero p,
+.article-header p,
+.mission p,
+.about-grid p {
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.page-hero p {
+  margin: 18px 0 0;
+  line-height: 1.7;
+}
+
+.section-kicker {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.82rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.mission h2,
+.about-grid h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.15;
+}
+
+.section-heading a {
+  color: var(--accent-dark);
+  font-weight: 750;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 36px;
+  margin-bottom: clamp(24px, 4vw, 42px);
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.back-link:hover {
+  color: var(--accent-dark);
+  transform: translateX(-2px);
+}
+
+.motion-ok .feature-card,
+.motion-ok .post-row,
+.motion-ok .tag-index a {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.motion-ok .feature-card:hover,
+.motion-ok .post-row:hover {
+  background: rgba(238, 244, 234, 0.56);
+}
+
+.motion-ok .post-row:hover {
+  transform: translateX(2px);
+}

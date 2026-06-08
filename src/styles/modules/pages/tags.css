@@ -1,0 +1,27 @@
+.tag-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding: 34px 0 64px;
+}
+
+.tag-index a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid transparent;
+  color: var(--text);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.tag-index a:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.tag-index strong {
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 650;
+}

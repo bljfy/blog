@@ -1,0 +1,14 @@
+.about-grid {
+  grid-template-columns: minmax(0, 1fr) 420px;
+}
+
+.principles {
+  padding-left: 34px;
+  border-left: 1px solid var(--border);
+}
+
+.principles ul {
+  margin: 0 0 24px;
+  padding-left: 20px;
+  color: var(--muted);
+}

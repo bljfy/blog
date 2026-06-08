@@ -1,0 +1,6 @@
+.not-found {
+  display: grid;
+  min-height: 58vh;
+  place-items: center;
+  text-align: center;
+}
