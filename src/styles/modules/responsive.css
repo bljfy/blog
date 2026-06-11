@@ -102,6 +102,15 @@
     max-width: 100%;
   }
 
+  .article-content table {
+    margin-inline: 0;
+  }
+
+  .article-content img,
+  .article-content figure {
+    max-width: 100%;
+  }
+
   .site-footer {
     grid-template-columns: 1fr;
     padding: 24px 0;
@@ -124,9 +133,31 @@
 
   .post-row-main p,
   .article-content p,
-  .article-content li {
+  .article-content li,
+  .article-content a {
     overflow-wrap: anywhere;
     word-break: break-all;
+  }
+
+  .article-content {
+    font-size: 1rem;
+  }
+
+  .article-content :is(h1, h2, h3) {
+    text-wrap: wrap;
+  }
+
+  .article-content table {
+    font-size: 0.88rem;
+  }
+
+  .article-content th,
+  .article-content td {
+    padding: 10px 12px;
+  }
+
+  .article-content blockquote {
+    padding-left: 16px;
   }
 
   .hero-actions,
