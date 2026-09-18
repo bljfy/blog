@@ -1,0 +1,1456 @@
+---
+title: "C++ priority_queue：从使用到堆的底层实现"
+description: "STL初探"
+pubDate: 2026-7-11
+tags: ["现代cpp", "堆", "算法", "笔记"]
+---
+
+# C++ `priority_queue`：从使用到堆的底层实现
+
+在很多算法问题中，我们经常遇到这样的需求：
+
+> 不需要让所有元素都有序，只希望能够随时拿到当前最大值或最小值。
+
+例如：
+
+* 不断加入任务，每次取优先级最高的任务；
+* 求数据流中的最大值 / 最小值；
+* Top K 问题；
+* Dijkstra 最短路；
+* 合并多个有序序列。
+
+如果每次插入后都把整个数组重新排序，成本会比较高。
+
+这种场景下，一个很自然的数据结构就是 **Heap（堆）**。
+
+C++ STL 在堆的基础上封装出了：
+
+```cpp
+std::priority_queue
+```
+
+也就是优先队列。
+
+---
+
+## 1. `priority_queue` 的基本使用
+
+需要包含头文件：
+
+```cpp
+#include <queue>
+#include <vector>
+#include <functional>
+```
+
+### 1.1 大根堆
+
+C++ 中默认的 `priority_queue` 是大根堆：
+
+```cpp
+priority_queue<int> pq;
+```
+
+其中：
+
+```cpp
+pq.top();
+```
+
+永远返回当前最大的元素。
+
+例如：
+
+```cpp
+priority_queue<int> pq;
+
+pq.push(3);
+pq.push(1);
+pq.push(5);
+pq.push(2);
+
+cout << pq.top();
+```
+
+输出：
+
+```text
+5
+```
+
+因此可以把：
+
+```cpp
+priority_queue<int>
+```
+
+理解成：
+
+> 一个能够动态维护最大值的数据结构。
+
+---
+
+## 2. 小根堆
+
+如果希望每次优先拿到最小值，可以写成：
+
+```cpp
+priority_queue<int, vector<int>, greater<int>> pq;
+```
+
+例如：
+
+```cpp
+pq.push(3);
+pq.push(1);
+pq.push(5);
+
+cout << pq.top();
+```
+
+输出：
+
+```text
+1
+```
+
+完整的模板形式其实是：
+
+```cpp
+priority_queue<
+    T,
+    Container,
+    Compare
+>
+```
+
+比如：
+
+```cpp
+priority_queue<int, vector<int>, greater<int>>
+```
+
+其中：
+
+```text
+int
+ ↓
+元素类型
+
+vector<int>
+ ↓
+底层容器
+
+greater<int>
+ ↓
+比较规则
+```
+
+`priority_queue` 默认使用：
+
+```cpp
+vector<T>
+```
+
+作为底层容器。
+
+默认比较器则是：
+
+```cpp
+less<T>
+```
+
+所以：
+
+```cpp
+priority_queue<int>
+```
+
+等价于类似：
+
+```cpp
+priority_queue<int, vector<int>, less<int>>
+```
+
+表现为大根堆。
+
+---
+
+# 3. 常用操作
+
+`priority_queue` 的接口很少。
+
+这实际上也是它的特点之一：它刻意限制了对底层数据的直接访问。
+
+最常用的操作包括：
+
+```cpp
+pq.push(x);
+pq.pop();
+pq.top();
+pq.empty();
+pq.size();
+```
+
+例如：
+
+```cpp
+priority_queue<int> pq;
+
+pq.push(10);
+pq.push(20);
+pq.push(5);
+
+cout << pq.top() << '\n';
+
+pq.pop();
+
+cout << pq.top() << '\n';
+```
+
+输出：
+
+```text
+20
+10
+```
+
+需要注意：
+
+```cpp
+pq.pop();
+```
+
+没有返回值。
+
+如果想取得堆顶元素，通常写：
+
+```cpp
+int x = pq.top();
+pq.pop();
+```
+
+另外，在调用：
+
+```cpp
+top()
+pop()
+```
+
+之前，应确保队列中存在元素：
+
+```cpp
+if (!pq.empty()) {
+    cout << pq.top();
+}
+```
+
+---
+
+# 4. `priority_queue` 的核心原理：Heap
+
+`priority_queue` 底层通常基于 **Binary Heap（二叉堆）**。
+
+以默认的大根堆为例，它需要满足：
+
+```text
+每一个父节点 >= 它的子节点
+```
+
+例如：
+
+```text
+        9
+       / \
+      7   8
+     / \ / \
+    3  2 5  6
+```
+
+这里：
+
+```text
+9 >= 7
+9 >= 8
+
+7 >= 3
+7 >= 2
+
+8 >= 5
+8 >= 6
+```
+
+所以根节点一定是：
+
+```text
+整个堆中的最大元素
+```
+
+这也是：
+
+```cpp
+pq.top()
+```
+
+可以直接得到最大值的原因。
+
+---
+
+# 5. 堆为什么可以用数组存？
+
+乍一看 Heap 是一棵二叉树：
+
+```text
+        9
+       / \
+      7   8
+     / \ / \
+    3  2 5  6
+```
+
+但实际实现时通常无需真的创建：
+
+```cpp
+struct Node {
+    Node *left;
+    Node *right;
+};
+```
+
+Heap 是一棵 **完全二叉树（Complete Binary Tree）**。
+
+完全二叉树具有一个非常方便的性质：
+
+> 节点按照从上到下、从左到右的顺序排列时，中间不会产生空洞。
+
+因此可以直接使用连续数组：
+
+```text
+tree:
+
+        9
+       / \
+      7   8
+     / \ / \
+    3  2 5  6
+
+
+array:
+
+index   0  1  2  3  4  5  6
+
+value   9  7  8  3  2  5  6
+```
+
+于是二叉树的父子关系就可以通过下标计算出来。
+
+---
+
+# 6. 数组中的父子节点关系
+
+假设当前节点下标为：
+
+```text
+i
+```
+
+采用 **0-based index** 时：
+
+### 左孩子
+
+```cpp
+2 * i + 1
+```
+
+### 右孩子
+
+```cpp
+2 * i + 2
+```
+
+### 父节点
+
+```cpp
+(i - 1) / 2
+```
+
+例如：
+
+```text
+        9(0)
+       /    \
+    7(1)    8(2)
+    / \     / \
+ 3(3) 2(4) 5(5) 6(6)
+```
+
+节点：
+
+```text
+i = 2
+```
+
+那么：
+
+```text
+left  = 2 × 2 + 1 = 5
+right = 2 × 2 + 2 = 6
+```
+
+正好对应：
+
+```text
+5
+6
+```
+
+因此 Heap 可以直接存储在：
+
+```cpp
+vector<int>
+```
+
+中。
+
+这也是 `priority_queue` 默认使用 `vector` 的重要原因之一。
+
+---
+
+# 7. Push：元素如何插入 Heap？
+
+假设当前有一个大根堆：
+
+```text
+        9
+       / \
+      7   8
+     / \
+    3   2
+```
+
+数组：
+
+```text
+[9, 7, 8, 3, 2]
+```
+
+现在插入：
+
+```text
+10
+```
+
+第一步很简单：
+
+> 把新元素放到数组末尾。
+
+得到：
+
+```text
+[9, 7, 8, 3, 2, 10]
+```
+
+对应：
+
+```text
+        9
+       / \
+      7   8
+     / \ /
+    3  2 10
+```
+
+此时违反了大根堆性质：
+
+```text
+10 > 8
+```
+
+因此需要进行 **上浮（Shift Up / Sift Up）**。
+
+---
+
+# 8. Shift Up
+
+当前节点：
+
+```text
+10
+```
+
+父节点：
+
+```text
+8
+```
+
+对于大根堆：
+
+```cpp
+if (current > parent)
+    swap(current, parent);
+```
+
+交换后：
+
+```text
+        9
+       / \
+      7   10
+     / \ /
+    3  2 8
+```
+
+继续检查：
+
+```text
+10 > 9
+```
+
+再次交换：
+
+```text
+        10
+       /  \
+      7    9
+     / \  /
+    3  2 8
+```
+
+现在已经到达根节点。
+
+最终数组：
+
+```text
+[10, 7, 9, 3, 2, 8]
+```
+
+---
+
+## Shift Up 的代码
+
+可以写成：
+
+```cpp
+void shiftUp(vector<int>& heap, int index) {
+    while (index > 0) {
+        int parent = (index - 1) / 2;
+
+        if (heap[index] > heap[parent]) {
+            swap(heap[index], heap[parent]);
+            index = parent;
+        } else {
+            break;
+        }
+    }
+}
+```
+
+于是 `push()` 可以实现为：
+
+```cpp
+void push(vector<int>& heap, int value) {
+    heap.push_back(value);
+    shiftUp(heap, heap.size() - 1);
+}
+```
+
+---
+
+# 9. Push 为什么是 O(log n)？
+
+Heap 是完全二叉树。
+
+含有 `n` 个节点的完全二叉树高度约为：
+
+```text
+log₂ n
+```
+
+一次 Shift Up 最坏情况下从：
+
+```text
+叶节点
+```
+
+一路移动到：
+
+```text
+根节点
+```
+
+经过的节点数量与树高成正比。
+
+因此：
+
+```text
+push = O(log n)
+```
+
+---
+
+# 10. Pop：如何删除堆顶？
+
+现在有：
+
+```text
+        10
+       /  \
+      7    9
+     / \  /
+    3  2 8
+```
+
+数组：
+
+```text
+[10, 7, 9, 3, 2, 8]
+```
+
+如果要删除最大值：
+
+```text
+10
+```
+
+一个直接的问题出现了：
+
+```text
+根节点在数组开头
+```
+
+如果真的执行：
+
+```cpp
+vector.erase(vector.begin());
+```
+
+数组后面的所有元素都需要移动。
+
+时间复杂度会达到：
+
+```text
+O(n)
+```
+
+Heap 会采用一种更聪明的办法。
+
+---
+
+# 11. Pop 的第一步：交换首尾
+
+把堆顶元素和最后一个元素交换：
+
+```cpp
+swap(heap[0], heap[size - 1]);
+```
+
+得到：
+
+```text
+[8, 7, 9, 3, 2, 10]
+```
+
+然后：
+
+```cpp
+heap.pop_back();
+```
+
+删除最后一个元素：
+
+```text
+[8, 7, 9, 3, 2]
+```
+
+对应：
+
+```text
+        8
+       / \
+      7   9
+     / \
+    3   2
+```
+
+现在数组的连续性保住了。
+
+但 Heap 性质被破坏：
+
+```text
+8 < 9
+```
+
+于是需要执行：
+
+```text
+Shift Down
+```
+
+也叫：
+
+```text
+Sift Down
+```
+
+---
+
+# 12. Shift Down
+
+对于大根堆，当前节点需要和：
+
+```text
+两个孩子中更大的那个
+```
+
+进行比较。
+
+比如：
+
+```text
+        8
+       / \
+      7   9
+```
+
+两个孩子：
+
+```text
+7
+9
+```
+
+选择：
+
+```text
+9
+```
+
+因为：
+
+```text
+9 > 8
+```
+
+于是交换：
+
+```text
+        9
+       / \
+      7   8
+     / \
+    3   2
+```
+
+Heap 恢复。
+
+---
+
+# 13. Shift Down 的实现
+
+```cpp
+void shiftDown(vector<int>& heap, int index) {
+    int n = heap.size();
+
+    while (true) {
+        int left = index * 2 + 1;
+        int right = index * 2 + 2;
+        int largest = index;
+
+        if (left < n && heap[left] > heap[largest]) {
+            largest = left;
+        }
+
+        if (right < n && heap[right] > heap[largest]) {
+            largest = right;
+        }
+
+        if (largest == index) {
+            break;
+        }
+
+        swap(heap[index], heap[largest]);
+        index = largest;
+    }
+}
+```
+
+这里有一个值得注意的写法：
+
+```cpp
+int largest = index;
+```
+
+然后依次比较：
+
+```text
+current
+left child
+right child
+```
+
+最后 `largest` 就代表三者中的最大节点。
+
+如果：
+
+```cpp
+largest == index
+```
+
+说明：
+
+```text
+当前节点已经 >= 两个孩子
+```
+
+Heap 性质已经恢复。
+
+---
+
+# 14. Pop 的完整过程
+
+于是 `pop()` 就可以写成：
+
+```cpp
+void pop(vector<int>& heap) {
+    if (heap.empty()) {
+        return;
+    }
+
+    swap(heap[0], heap.back());
+    heap.pop_back();
+
+    if (!heap.empty()) {
+        shiftDown(heap, 0);
+    }
+}
+```
+
+完整过程就是：
+
+```text
+删除堆顶
+
+    ↓
+
+首尾交换
+
+    ↓
+
+删除数组末尾
+
+    ↓
+
+根节点 Shift Down
+
+    ↓
+
+恢复 Heap
+```
+
+---
+
+# 15. Pop 的时间复杂度
+
+Shift Down 最坏情况下会从：
+
+```text
+根节点
+```
+
+一路移动到：
+
+```text
+叶节点
+```
+
+Heap 高度为：
+
+```text
+O(log n)
+```
+
+所以：
+
+```text
+pop = O(log n)
+```
+
+而 `top()` 直接访问：
+
+```cpp
+heap[0]
+```
+
+因此：
+
+```text
+top = O(1)
+```
+
+---
+
+# 16. Heapify：如何把普通数组变成 Heap？
+
+假设现在给你一个普通数组：
+
+```text
+[3, 1, 6, 5, 2, 4]
+```
+
+希望把它构造成 Heap。
+
+一种思路是：
+
+```text
+从空 Heap 开始
+
+依次 push 每个元素
+```
+
+每次 push：
+
+```text
+O(log n)
+```
+
+总共 `n` 个元素：
+
+```text
+O(n log n)
+```
+
+但 Heap 提供了一种更高效的建堆方式：
+
+```text
+Heapify
+```
+
+时间复杂度：
+
+```text
+O(n)
+```
+
+---
+
+# 17. Heapify 的关键观察
+
+考虑一个数组：
+
+```text
+[3, 1, 6, 5, 2, 4]
+```
+
+对应完全二叉树：
+
+```text
+        3
+       / \
+      1   6
+     / \ /
+    5  2 4
+```
+
+叶节点：
+
+```text
+5
+2
+4
+```
+
+它们天然满足 Heap 条件，因为它们没有孩子。
+
+所以真正需要处理的只有：
+
+```text
+非叶节点
+```
+
+最后一个非叶节点的下标为：
+
+```cpp
+n / 2 - 1
+```
+
+因此可以从这里开始：
+
+```cpp
+for (int i = n / 2 - 1; i >= 0; --i) {
+    shiftDown(heap, i);
+}
+```
+
+这就是经典的 Heapify。
+
+---
+
+# 18. 为什么要从后往前 Heapify？
+
+例如：
+
+```text
+        A
+       / \
+      B   C
+     / \
+    D   E
+```
+
+当处理：
+
+```text
+B
+```
+
+时：
+
+```text
+D
+E
+```
+
+已经可以视作合法 Heap。
+
+于是只需要对：
+
+```text
+B
+```
+
+执行一次 Shift Down。
+
+处理完 B，再处理 A。
+
+此时：
+
+```text
+B 子树
+C 子树
+```
+
+都已经是 Heap。
+
+这样就可以通过自底向上的方式逐渐构造整个 Heap。
+
+---
+
+# 19. Heapify 为什么是 O(n)？
+
+这里很容易出现一个疑问：
+
+```text
+有 O(n) 个节点
+每次 Shift Down 最坏 O(log n)
+
+为什么不是 O(n log n)？
+```
+
+关键在于：
+
+> 大多数节点根本走不了 `log n` 层。
+
+靠近叶子的节点数量最多，但它们能够下沉的距离很短。
+
+例如一棵完全二叉树：
+
+```text
+                *
+             /     \
+            *       *
+          /  \     / \
+         *    *   *   *
+        /...
+```
+
+大约：
+
+```text
+n / 2
+```
+
+个节点是叶节点：
+
+```text
+下沉 0 层
+```
+
+大约：
+
+```text
+n / 4
+```
+
+个节点最多下沉：
+
+```text
+1 层
+```
+
+大约：
+
+```text
+n / 8
+```
+
+个节点最多下沉：
+
+```text
+2 层
+```
+
+于是总工作量近似：
+
+```text
+n/4 × 1
++
+n/8 × 2
++
+n/16 × 3
++
+...
+```
+
+也就是：
+
+```text
+n × (
+    1/4
+    + 2/8
+    + 3/16
+    + ...
+)
+```
+
+括号里的级数会收敛到一个常数。
+
+最终：
+
+```text
+Heapify = O(n)
+```
+
+这是 Heap 中非常经典的复杂度结论。
+
+---
+
+# 20. 整个 Heap 的操作复杂度
+
+总结一下：
+
+| 操作        |    时间复杂度 |
+| --------- | -------: |
+| `top()`   |     O(1) |
+| `push()`  | O(log n) |
+| `pop()`   | O(log n) |
+| Heapify   |     O(n) |
+| `size()`  |     O(1) |
+| `empty()` |     O(1) |
+
+因此 Heap 很适合这样一种场景：
+
+> 数据不断动态变化，同时需要频繁取得当前最大值或最小值。
+
+---
+
+# 21. 自己实现一个 Mini Priority Queue
+
+理解前面的结构之后，我们已经可以自己写一个简单的大根堆版本：
+
+```cpp
+#include <vector>
+#include <stdexcept>
+#include <utility>
+
+using namespace std;
+
+class MyPriorityQueue {
+private:
+    vector<int> heap_;
+
+    void shiftUp(size_t index) {
+        while (index > 0) {
+            size_t parent = (index - 1) / 2;
+
+            if (heap_[index] > heap_[parent]) {
+                swap(heap_[index], heap_[parent]);
+                index = parent;
+            } else {
+                break;
+            }
+        }
+    }
+
+    void shiftDown(size_t index) {
+        size_t n = heap_.size();
+
+        while (true) {
+            size_t left = index * 2 + 1;
+            size_t right = index * 2 + 2;
+            size_t largest = index;
+
+            if (left < n && heap_[left] > heap_[largest]) {
+                largest = left;
+            }
+
+            if (right < n && heap_[right] > heap_[largest]) {
+                largest = right;
+            }
+
+            if (largest == index) {
+                break;
+            }
+
+            swap(heap_[index], heap_[largest]);
+            index = largest;
+        }
+    }
+
+public:
+    bool empty() const {
+        return heap_.empty();
+    }
+
+    size_t size() const {
+        return heap_.size();
+    }
+
+    int top() const {
+        if (heap_.empty()) {
+            throw runtime_error("priority queue is empty");
+        }
+
+        return heap_[0];
+    }
+
+    void push(int value) {
+        heap_.push_back(value);
+        shiftUp(heap_.size() - 1);
+    }
+
+    void pop() {
+        if (heap_.empty()) {
+            return;
+        }
+
+        swap(heap_[0], heap_.back());
+        heap_.pop_back();
+
+        if (!heap_.empty()) {
+            shiftDown(0);
+        }
+    }
+};
+```
+
+使用：
+
+```cpp
+int main() {
+    MyPriorityQueue pq;
+
+    pq.push(3);
+    pq.push(7);
+    pq.push(2);
+    pq.push(10);
+
+    while (!pq.empty()) {
+        cout << pq.top() << ' ';
+        pq.pop();
+    }
+}
+```
+
+输出：
+
+```text
+10 7 3 2
+```
+
+至此，一个最基本的 `priority_queue` 就已经实现出来了。
+
+---
+
+# 22. 为什么 `priority_queue` 不提供迭代器？
+
+如果观察 STL，会发现：
+
+```cpp
+vector
+list
+set
+map
+```
+
+都可以遍历。
+
+而：
+
+```cpp
+priority_queue
+```
+
+没有：
+
+```cpp
+begin()
+end()
+```
+
+原因和它的数据抽象有关。
+
+`priority_queue` 希望向外提供的能力非常明确：
+
+```text
+插入元素
+    ↓
+取得最高优先级元素
+    ↓
+删除最高优先级元素
+```
+
+如果允许用户任意修改底层数组中的元素，例如：
+
+```text
+[10, 8, 9, 3, 5]
+```
+
+直接把：
+
+```text
+heap[3]
+```
+
+修改成：
+
+```text
+100
+```
+
+就会变成：
+
+```text
+[10, 8, 9, 100, 5]
+```
+
+Heap 性质立即被破坏。
+
+因此 `priority_queue` 提供了一个比较受限的接口，把底层 Heap 的结构维护封装在内部。
+
+---
+
+# 23. `priority_queue`、Heap 和排序有什么区别？
+
+Heap 能保证：
+
+```text
+heap[0]
+```
+
+是最大值。
+
+它并不要求整个数组完全有序。
+
+例如：
+
+```text
+[10, 8, 9, 3, 7, 5]
+```
+
+完全可以是一个合法的大根堆。
+
+它满足：
+
+```text
+parent >= children
+```
+
+但数组本身：
+
+```text
+10 8 9 3 7 5
+```
+
+显然没有严格降序排列。
+
+这种“局部有序”的特点，正是 Heap 高效的原因。
+
+插入新元素时，只需要修复一条：
+
+```text
+节点 → 根节点
+```
+
+的路径。
+
+删除堆顶后，也只需要修复一条：
+
+```text
+根节点 → 叶节点
+```
+
+的路径。
+
+因此可以把原本可能需要维护整个序列顺序的问题，压缩成：
+
+```text
+O(log n)
+```
+
+级别的局部调整。
+
+---
+
+# 24. 一条主线理解 `priority_queue`
+
+最后可以把整个知识点浓缩成这样：
+
+```text
+priority_queue
+        ↓
+通常由 Binary Heap 实现
+        ↓
+Binary Heap 是完全二叉树
+        ↓
+完全二叉树可以用连续数组保存
+        ↓
+parent / left / right 可以通过下标计算
+        ↓
+push
+数组末尾插入 + Shift Up
+        ↓
+O(log n)
+
+pop
+首尾交换 + 删除末尾 + Shift Down
+        ↓
+O(log n)
+
+top
+直接访问 heap[0]
+        ↓
+O(1)
+
+普通数组建堆
+        ↓
+从最后一个非叶节点开始 Shift Down
+        ↓
+Heapify O(n)
+```
+
+理解了这条链路之后，`priority_queue` 就不再只是一个需要记忆 API 的 STL 容器。
+
+它背后的核心实际上只有三个东西：
+
+```text
+完全二叉树
++
+数组下标映射
++
+Shift Up / Shift Down
+```
+
+而 Heap 的价值也来自一个很简单的取舍：
+
+> **维护父子之间的局部顺序，就可以非常高效地维护整个集合中的极值。**
